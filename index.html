@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TOPP QE Assessment</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #d9fdd3;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      background: #004085;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 25px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    header .cta-buttons button {
+      margin-left: 10px;
+      background-color: #007BFF;
+      border: none;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    header .cta-buttons button:hover {
+      background-color: #0056b3;
+    }
+
+    /* ---------- LAYOUT ---------- */
+    .container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      width: 350px;
+      background: #f0f4f9;
+      border-right: 1px solid #ccc;
+      padding: 5px;
+      overflow-y: auto;
+    }
+
+    .sidebar h3 {
+      font-size: 18px;
+      color: #004085;
+      margin-bottom: 15px;
+    }
+
+    .module-section {
+      margin-bottom: 15px;
+      padding: 5px;
+      border-radius: 6px;
+      background: white;
+      border: 1px solid #ccc;
+    }
+
+    .module-section label {
+      font-size: 15px;
+      font-weight: bold;
+      color: #004085;
+    }
+
+    .categories {
+      margin-left: 10px;
+      margin-top: 0px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* ---------- MAIN CONTENT ---------- */
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 28px;
+      color: #004085;
+      margin-bottom: 20px;
+    }
+
+    .summary-section {
+      margin-bottom: 20px;
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      border: 1px solid #ccc;
+    }
+
+    .summary-section strong {
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .question-item {
+      display: grid;
+      font-size: 12px;
+      grid-template-columns: 480px auto;
+      margin-bottom: 10px;
+      align-items: start;
+      gap: 10px;
+    }
+
+    .input-small {
+      width: 70px;
+      text-align: center;
+      height: 28px;
+      font-weight: bold;
+    }
+
+    .custom-checkbox {
+      width: 12px;
+      height: 12px;
+      cursor: pointer;
+      accent-color: blue;
+      margin-right: 2px;
+      margin-left: 2px;
+
+    }
+
+   .valueInput{
+     width: 40px;              /* control width */
+     padding: 10px 4px;         /* inner spacing */
+     border: 1px solid #ccc;    /* subtle border */
+     border-radius: 6px;        /* smooth rounded corners */
+     font-size: 12px;
+     font-family: Arial, sans-serif;
+     outline: none;             /* remove default blue outline */
+     transition: all 0.2s ease; /* smooth hover/focus animation */
+     box-sizing: border-box;
+    }
+
+.rating-input {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+.option{
+      font-size: 12px;
+    }
+.dropdown-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+.question-list button,
+.category-block button {
+  font-size: 12px;        /* smaller text */
+  padding: 4px 8px;       /* reduce button padding */
+  border-radius: 4px;     /* softer corners */
+  background-color: #FF6600;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.question-list button:hover,
+.category-block button:hover {
+  background-color: #FF8C00;
+}
+
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      background: #004085;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      gap: 20px;
+    }
+
+    footer button {
+      background: #007BFF;
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    footer button:hover {
+      background: #0056b3;
+    }
+
+    #totalScore {
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+  </style>
+</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div>TOPP QE Assessment</div>
+  </header>
+
+  <!-- LAYOUT -->
+  <div class="container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <h3>Modules</h3>
+      <div id="moduleContainer"></div>
+      <button id="loadBtn" style="margin-top:20px; width:100%; background:#007BFF; color:white; font-weight:bold; padding:10px; border:none; border-radius:6px; cursor:pointer;">Load Modules</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <div id="screen1" class="screen visible">
+        <h2>QE Assessment Summary</h2>
+        <p>Load and Select modules. Select Feature and click <b>Add Checklist</b> to view Selection summary.</p>
+      </div>
+
+      <div id="screen2" class="screen">
+        <div id="summary-container"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <button onclick="reloadPage()" id="reloadBtn">Reload Assesment</button>
+    <button onclick="goToSummary()" id="nextBtn">Add Checklist</button>
+    <button onclick="calculateScore()">Avg. Score</button>
+    <div id="totalScore">Average: 0</div>
+    <button onclick="saveSummaryJSON()">Save Summary</button>
+  </footer>
+
+<script>
+let moduleNames = [];
+const loadBtn = document.getElementById('loadBtn');
+loadBtn.addEventListener('click', toggleModules);
+
+async function toggleModules() {
+  if (loadBtn.textContent === "Load Modules") {
+    await loadModules();
+    loadBtn.textContent = "Reset Modules";
+  } else {
+    // Reset: clear the modules
+    document.getElementById('moduleContainer').innerHTML = "";
+    moduleNames = [];
+    loadBtn.textContent = "Load Modules";
+  }
+}
+
+async function loadModules() {
+    const res = await fetch('http://localhost:5000/sheets');
+    const sheets = await res.json();
+
+    moduleNames = sheets;
+    const moduleContainer = document.getElementById('moduleContainer');
+    moduleContainer.innerHTML = '';
+
+    sheets.forEach(sheetName => {
+        const section = document.createElement('div');
+        section.className = 'module-section';
+
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.classList.add("custom-checkbox");
+        checkbox.onchange = () => toggleCategories(sheetName);
+
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(` ${sheetName}`));
+
+        const categoriesDiv = document.createElement('div');
+        categoriesDiv.className = 'categories';
+        categoriesDiv.id = `${sheetName}-categories`;
+        categoriesDiv.style.display = 'none';
+
+        section.appendChild(label);
+        section.appendChild(categoriesDiv);
+        moduleContainer.appendChild(section);
+    });
+}
+
+async function toggleCategories(sheetName) {
+    const catDiv = document.getElementById(`${sheetName}-categories`);
+    if (catDiv.style.display === 'none') {
+        const res = await fetch(`http://localhost:5000/sheet1/${sheetName}`);
+        const values = await res.json();
+
+        catDiv.innerHTML = '';
+        values.forEach(value => {
+            const row = document.createElement("div");
+            row.className = "value-item";
+            row.style.display = "flex";
+            row.style.flexDirection = "column";
+            row.style.margin = "4px 0";
+
+            const headerRow = document.createElement("div");
+            headerRow.style.display = "flex";
+            headerRow.style.alignItems = "center";
+            headerRow.style.gap = "8px";
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.textContent = "+";
+            toggleBtn.className = "toggle-btn";
+
+            const label = document.createElement("span");
+            label.textContent = value;
+
+            const checkpointList = document.createElement("ul");
+            checkpointList.style.listStyle = "disc";
+            checkpointList.style.display = "none";
+
+            toggleBtn.addEventListener("click", async function () {
+                if (toggleBtn.textContent === "+") {
+                    toggleBtn.textContent = "-";
+
+                    // Fetch checkpoints from backend
+                    const cpRes = await fetch(`http://localhost:5000/checkpoints/${encodeURIComponent(sheetName)}/${encodeURIComponent(value)}`);
+                    const checkpoints = await cpRes.json();
+
+                    checkpointList.innerHTML = "";
+                    checkpoints.forEach(cp => {
+    			const li = document.createElement("li");
+			// Remove bullets and align items
+    			li.style.listStyleType = "none";
+    			li.style.display = "flex";
+    			li.style.alignItems = "center";
+    			li.style.gap = "2px";
+    						
+
+			const checkbox = document.createElement("input");
+    			checkbox.type = "checkbox";
+    			checkbox.value = cp;
+
+			// Make checkbox bigger & styled
+			checkbox.classList.add("custom-checkbox");
+    			
+    			li.appendChild(checkbox);
+    			li.appendChild(document.createTextNode(cp));
+    			checkpointList.appendChild(li);
+		});
+
+                    checkpointList.style.display = "block";
+                } else {
+                    toggleBtn.textContent = "+";
+                    checkpointList.style.display = "none";
+                }
+            });
+
+            headerRow.appendChild(toggleBtn);
+            headerRow.appendChild(label);
+            row.appendChild(headerRow);
+            row.appendChild(checkpointList);
+            catDiv.appendChild(row);
+        });
+
+        catDiv.style.display = 'block';
+    } else {
+        catDiv.style.display = 'none';
+    }
+}
+
+function goToSummary() {
+    const summaryContainer = document.getElementById("summary-container");
+    summaryContainer.innerHTML = "";
+
+    moduleNames.forEach(module => {
+        const moduleDiv = document.getElementById(`${module}-categories`);
+        if (!moduleDiv) return;
+
+        // Get all selected features
+        const selectedFeatures = Array.from(moduleDiv.querySelectorAll(".value-item"))
+            .filter(row => row.querySelectorAll("input[type='checkbox']:checked").length > 0);
+
+        if (selectedFeatures.length > 0) {
+            const section = document.createElement("div");
+            section.className = "summary-section";
+            section.innerHTML = `<h3>${module}</h3>`;
+
+            selectedFeatures.forEach(featureRow => {
+                const featureName = featureRow.querySelector("span").textContent;
+
+                // Create collapsible feature block
+                const featureWrapper = document.createElement("div");
+                featureWrapper.classList.add("feature-wrapper");
+
+                const featureHeader = document.createElement("div");
+                featureHeader.classList.add("feature-header");
+                featureHeader.innerHTML = `
+                    <span class="toggle-btn"><b> + </b></span>
+                    <h4 style="display:inline; margin-left:5px; color:#444;">${featureName}</h4>
+                    <hr style="margin:5px 0; border:0; border-top:1px solid #ccc;">
+                `;
+
+                const featureContent = document.createElement("div");
+                featureContent.classList.add("feature-content");
+                featureContent.style.display = "none";
+
+                const selectedCheckpoints = Array.from(featureRow.querySelectorAll("input[type='checkbox']:checked"))
+                                                 .map(cb => cb.value);
+
+                selectedCheckpoints.forEach(cat => {
+                    const catDiv = document.createElement("div");
+                    catDiv.classList.add("category-block");
+                    catDiv.style.marginLeft = "30px";
+                    catDiv.innerHTML = `
+                        <strong>${cat}</strong> 
+                        <button onclick="loadQuestions('${module}', '${cat}', this)">Show Questions</button>
+                        <ul class="question-list"></ul>
+                    `;
+                    featureContent.appendChild(catDiv);
+                });
+
+                // Toggle behavior
+                featureHeader.addEventListener("click", () => {
+                    const isOpen = featureContent.style.display === "block";
+                    featureContent.style.display = isOpen ? "none" : "block";
+                    featureHeader.querySelector(".toggle-btn").innerHTML = isOpen ? "<b>+</b>" : "<b>–</b>";
+                });
+
+                featureWrapper.appendChild(featureHeader);
+                featureWrapper.appendChild(featureContent);
+
+                section.appendChild(featureWrapper);
+            });
+
+            summaryContainer.appendChild(section);
+        }
+    });
+
+    document.getElementById("screen1").classList.remove("visible");
+    document.getElementById("screen2").classList.add("visible");
+}
+
+async function loadQuestions(moduleName, categoryName, btn) {
+    const listElement = btn.parentElement.querySelector(".question-list");
+
+  if (listElement.style.display === "none" || listElement.childElementCount === 0) {
+        if (listElement.childElementCount === 0) {
+            // Only fetch & build once
+            const res = await fetch(`http://localhost:5000/data/${encodeURIComponent(moduleName)}`);
+            const questionMap = await res.json();
+            const questions = questionMap[categoryName] || [];
+            const responses = ["Not Applicable", "Very High", "High", "Medium", "Low"];
+
+            listElement.innerHTML = "";
+            questions.forEach(q => {
+                const li = document.createElement("li");
+                li.classList.add("question-item");
+
+        const labelWrapper = document.createElement("div");
+        labelWrapper.className = "label-wrapper";
+
+        const checkbox = document.createElement("input");
+	checkbox.classList.add("custom-checkbox");
+        checkbox.type = "checkbox";
+        checkbox.value = q;
+
+        const label = document.createElement("span");
+        label.textContent = ` ${q}`;
+        label.classList.add("question-label");
+
+        labelWrapper.appendChild(checkbox);
+        labelWrapper.appendChild(label);
+
+        const dropdownWrapper = document.createElement("div");
+        dropdownWrapper.className = "dropdown-wrapper";
+
+        const dropdown = document.createElement("select");
+        dropdown.style.display = "none";
+        dropdown.classList.add("option")
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "--Select--";
+        dropdown.appendChild(defaultOpt);
+
+        responses.forEach(opt => {
+            const option = document.createElement("option");
+            option.value = opt;
+            option.textContent = opt;
+            dropdown.appendChild(option);
+        });
+
+        const inputContainer = document.createElement("div");
+        inputContainer.classList.add("rating-input");
+        inputContainer.style.display = "none";
+
+        const valueLabel = document.createElement("label");
+        const valueInput = document.createElement("input");
+	valueInput.type = "number";
+	valueInput.classList.add("input-small", "valueInput");
+
+        inputContainer.appendChild(valueLabel);
+        inputContainer.appendChild(valueInput);
+
+       dropdown.addEventListener("change", function () {
+    if (["Very High", "High", "Medium", "Low"].includes(this.value)) {
+        let temp = "";
+        let min = 0, max = 100;
+
+        if (this.value === "Very High") {
+            temp = "Range is: (81-100)";
+            min = 81; max = 100;
+        } else if (this.value === "High") {
+            temp = "Range is: (61-80)";
+            min = 61; max = 80;
+        } else if (this.value === "Medium") {
+            temp = "Range is: (31-60)";
+            min = 31; max = 60;
+        } else if (this.value === "Low") {
+            temp = "Range is: (00-30)";
+            min = 0; max = 30;
+        }
+
+        // Set label
+        valueLabel.textContent = temp;
+
+        // Apply min/max
+        valueInput.min = min;
+        valueInput.max = max;
+
+        // ✅ Validate on blur (after typing)
+        valueInput.onblur = () => {
+            if (valueInput.value !== "") {
+                let num = parseInt(valueInput.value, 10);
+                if (num < min) valueInput.value = min;
+                if (num > max) valueInput.value = max;
+            }
+        };
+
+        inputContainer.style.display = "flex";
+    } else {
+        inputContainer.style.display = "none";
+        valueInput.value = "";
+    }
+});
+
+
+        checkbox.addEventListener("change", () => {
+            dropdown.style.display = checkbox.checked ? "inline-block" : "none";
+            if (!checkbox.checked) {
+                inputContainer.style.display = "none";
+                dropdown.value = "";
+            }
+        });
+
+        dropdownWrapper.appendChild(dropdown);
+        dropdownWrapper.appendChild(inputContainer);
+
+        li.appendChild(labelWrapper);
+        li.appendChild(dropdownWrapper);
+       listElement.appendChild(li);
+            });
+        }
+
+        listElement.style.display = "block";
+        btn.textContent = "Hide Questions";
+    } else {
+        listElement.style.display = "none";
+        btn.textContent = "Show Questions";
+    }
+}
+
+function calculateScore() {
+  let total = 0;
+  let totalCount = 0; // track number of inputs overall
+
+  // Iterate each feature
+  document.querySelectorAll(".feature-wrapper").forEach(featureWrapper => {
+    let featureTotal = 0;
+    let featureCount = 0;
+
+    // ---- Iterate each category within this feature ----
+    featureWrapper.querySelectorAll(".category-block").forEach(categoryBlock => {
+      let categoryTotal = 0;
+      let categoryCount = 0;
+
+      // Collect inputs inside this category
+      categoryBlock.querySelectorAll(".valueInput").forEach(input => {
+        let val = parseInt(input.value);
+        if (!isNaN(val)) {
+          categoryTotal += val;
+          categoryCount++;
+          featureTotal += val;
+          featureCount++;
+          total += val;
+          totalCount++;
+        }
+      });
+
+      // Update category title with average score
+      let categoryTitle = categoryBlock.querySelector("h5 strong");
+      if (categoryTitle) {
+        let scoreSpan = categoryBlock.querySelector(".category-score");
+        if (!scoreSpan) {
+          scoreSpan = document.createElement("span");
+          scoreSpan.className = "category-score";
+          scoreSpan.style.color = "#006699";
+          scoreSpan.style.fontWeight = "bold";
+          scoreSpan.style.marginLeft = "8px";
+          categoryTitle.parentNode.appendChild(scoreSpan);
+        }
+        let avg = categoryCount > 0 ? (categoryTotal / categoryCount).toFixed(2) : 0;
+        scoreSpan.textContent = `(Avg: ${avg})`;
+      }
+    });
+
+    // ---- Update feature header with average score ----
+    let header = featureWrapper.querySelector(".feature-header h4");
+    if (header) {
+      let scoreSpan = header.querySelector(".feature-score");
+      if (!scoreSpan) {
+        scoreSpan = document.createElement("span");
+        scoreSpan.className = "feature-score";
+        scoreSpan.style.color = "green";
+        scoreSpan.style.fontWeight = "bold";
+        scoreSpan.style.marginLeft = "10px";
+        header.appendChild(scoreSpan);
+      }
+      let avg = featureCount > 0 ? (featureTotal / featureCount).toFixed(2) : 0;
+      scoreSpan.textContent = `(Avg: ${avg})`;
+    }
+  });
+
+  // ---- Update global total + average ----
+  let overallAvg = totalCount > 0 ? (total / totalCount).toFixed(2) : 0;
+  document.getElementById("totalScore").innerHTML =
+    " Average: " + overallAvg;
+
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.disabled = true;
+  nextBtn.style.opacity = "0.6";
+  nextBtn.style.cursor = "not-allowed";
+}
+
+function reloadPage() {
+  location.reload(); // Refreshes the entire page
+}
+
+//----------------------------
+//----------------------------
+
+function saveSummaryJSON() {
+  const summaryData = [];
+
+  // Loop through each module/feature/category
+  document.querySelectorAll(".summary-section").forEach(moduleSection => {
+    const moduleName = moduleSection.querySelector("h3").textContent;
+    const moduleData = { module: moduleName, features: [] };
+
+    moduleSection.querySelectorAll(".feature-wrapper").forEach(featureWrapper => {
+      const featureName = featureWrapper.querySelector(".feature-header h4").textContent;
+      const featureData = { feature: featureName, categories: [] };
+
+      featureWrapper.querySelectorAll(".category-block").forEach(categoryBlock => {
+        const catName = categoryBlock.querySelector("strong").textContent;
+        const catData = { category: catName, questions: [] };
+
+        categoryBlock.querySelectorAll(".question-item").forEach(item => {
+          const questionText = item.querySelector(".question-label").textContent.trim();
+          const checkbox = item.querySelector("input[type='checkbox']");
+          const dropdown = item.querySelector("select");
+          const input = item.querySelector(".valueInput");
+
+          catData.questions.push({
+            question: questionText,
+            selected: checkbox.checked,
+            rating: dropdown.value || null,
+            score: input && input.value ? parseInt(input.value) : null
+          });
+        });
+
+        featureData.categories.push(catData);
+      });
+
+      moduleData.features.push(featureData);
+    });
+
+    summaryData.push(moduleData);
+  });
+
+  // Capture System Date and Time
+const now = new Date();
+const day = String(now.getDate()).padStart(2, '0');
+const month = String(now.getMonth() + 1).padStart(2, '0'); // Month starts from 0
+const year = now.getFullYear();
+
+const hours = String(now.getHours()).padStart(2, '0');
+const minutes = String(now.getMinutes()).padStart(2, '0');
+const seconds = String(now.getSeconds()).padStart(2, '0');
+
+const formattedDateTime = `${day}_${month}_${year}_${hours}_${minutes}_${seconds}`;
+
+  // Create downloadable file
+  const blob = new Blob([JSON.stringify(summaryData, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "score_summary_"+formattedDateTime+".json";
+  a.click();
+  URL.revokeObjectURL(url);
+  window.open("reportSummary_Generate_Graph.html", "_blank");
+
+  alert("✅ Score Summary saved as JSON file!");
+}
+</script>
+</body>
+</html>
